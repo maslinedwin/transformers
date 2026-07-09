@@ -19,7 +19,6 @@ import socket
 import time
 import warnings
 from pathlib import Path
-from zipfile import ZipFile
 
 import numpy as np
 import torch
@@ -28,6 +27,7 @@ from torch import nn
 from tqdm import tqdm
 
 from transformers import MarianConfig, MarianMTModel, MarianTokenizer
+from transformers.utils.archive_utils import extract_zip_file
 
 
 def remove_suffix(text: str, suffix: str):
@@ -690,8 +690,16 @@ def save_json(content: dict | list, path: str) -> None:
 
 
 def unzip(zip_path: str, dest_dir: str) -> None:
-    with ZipFile(zip_path, "r") as zipObj:
-        zipObj.extractall(dest_dir)
+    """
+    Safely extract a zip file to the destination directory.
+
+    Protects against zip-slip attacks.
+
+    Args:
+        zip_path: Path to the zip file
+        dest_dir: Destination directory for extraction
+    """
+    extract_zip_file(zip_path, dest_dir)
 
 
 if __name__ == "__main__":

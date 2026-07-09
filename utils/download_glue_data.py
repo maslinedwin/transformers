@@ -24,6 +24,14 @@ import sys
 import urllib.request
 import zipfile
 
+# Import safe extraction utilities
+import sys
+from pathlib import Path
+
+# Add src path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+from transformers.utils.archive_utils import extract_zip_file
+
 
 TASKS = ["CoLA", "SST", "MRPC", "QQP", "STS", "MNLI", "SNLI", "QNLI", "RTE", "WNLI", "diagnostic"]
 TASK2PATH = {
@@ -48,8 +56,8 @@ def download_and_extract(task, data_dir):
     print(f"Downloading and extracting {task}...")
     data_file = f"{task}.zip"
     urllib.request.urlretrieve(TASK2PATH[task], data_file)
-    with zipfile.ZipFile(data_file) as zip_ref:
-        zip_ref.extractall(data_dir)
+    # Use safe extraction to prevent zip-slip attacks
+    extract_zip_file(data_file, data_dir)
     os.remove(data_file)
     print("\tCompleted!")
 

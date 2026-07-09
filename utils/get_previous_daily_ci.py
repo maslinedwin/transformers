@@ -1,8 +1,14 @@
 import os
+import sys
 import zipfile
+from pathlib import Path
 
 import requests
 from get_ci_error_statistics import download_artifact, get_artifacts_links
+
+# Import safe extraction utilities
+sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+from transformers.utils.archive_utils import extract_zip_file
 
 
 def get_daily_ci_runs(token, num_runs=7, workflow_id=None):
@@ -143,8 +149,8 @@ def get_last_daily_ci_reports(
         artifact_zip_path = os.path.join(output_dir, f"{artifact_name}.zip")
         if os.path.isfile(artifact_zip_path):
             target_dir = os.path.join(output_dir, artifact_name)
-            with zipfile.ZipFile(artifact_zip_path) as z:
-                z.extractall(target_dir)
+            # Use safe extraction to prevent zip-slip attacks
+            extract_zip_file(artifact_zip_path, target_dir)
 
             results[artifact_name] = {}
             filename = os.listdir(target_dir)

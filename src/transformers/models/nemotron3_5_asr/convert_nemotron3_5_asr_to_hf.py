@@ -45,6 +45,7 @@ from transformers import (
     ParakeetTokenizer,
 )
 from transformers.convert_slow_tokenizer import ParakeetConverter
+from transformers.utils.archive_utils import extract_tar_file
 from transformers.utils.hub import cached_file
 
 
@@ -93,8 +94,7 @@ def extract_nemo_archive(nemo_file_path: str, extract_dir: str) -> dict[str, str
     """Extract .nemo file (tar archive) and return paths to important files."""
     print(f"Extracting NeMo archive: {nemo_file_path}")
 
-    with tarfile.open(nemo_file_path, "r", encoding="utf-8") as tar:
-        tar.extractall(extract_dir)
+    extract_tar_file(nemo_file_path, extract_dir)
 
     all_files = []
     for root, dirs, files in os.walk(extract_dir):
