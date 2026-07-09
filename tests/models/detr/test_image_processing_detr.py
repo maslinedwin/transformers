@@ -42,6 +42,8 @@ if is_torch_available():
 if is_vision_available():
     from PIL import Image
 
+    from tests.fixtures.coco_utils import load_coco_annotations, load_coco_image
+
 
 class DetrImageProcessingTester:
     def __init__(
@@ -218,9 +220,8 @@ class DetrImageProcessingTest(
 
     def test_valid_coco_detection_annotations(self):
         # prepare image and target
-        image = Image.open("./tests/fixtures/tests_samples/COCO/000000039769.png")
-        with open("./tests/fixtures/tests_samples/COCO/coco_annotations.txt") as f:
-            target = json.loads(f.read())
+        image = load_coco_image("000000039769")
+        target = load_coco_annotations(annotation_type="detection")
 
         params = {"image_id": 39769, "annotations": target}
 
